@@ -1,6 +1,8 @@
 ﻿\documentclass[a3paper,xelatex,english]{bxjsarticle}
 \usepackage{tikz}%
-\usetikzlibrary{arrows.meta,bending,calc,shapes,positioning,shapes.callouts}
+\usetikzlibrary{arrows.meta,bending,calc,shapes,patterns,positioning,shapes.callouts,backgrounds}
+%\usetikzlibrary{arrows.meta,calc,patterns,positioning,backgrounds}
+
 \usepackage{ascmac}
 \usepackage{fancybox}
 \usepackage{amsmath,amssymb}
@@ -260,6 +262,10 @@
 %%%    \enskip
 %%%  }
 %%%}
+
+
+\input{ttuple-lcp-styles}
+\newcommand{\fitfig}[1]{\resizebox{\linewidth}{!}{\input{#1}}}
 
 
 \renewcommand{\figurename}{Figure }
@@ -890,7 +896,7 @@ However, it is unclear about how to derive the whole algorithms, except for ``Co
 %%%%%
 %%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Derivation of more intuitive algorithms for t-Tuple estimate and LRS estimate}
+\subsection{Derivation of more intuitive algorithms for t-Tuple estimate and LRS estimate}\label{sec:introTTupleUsingLCP} 
 So let us consider a more intuitive algorithm to perform t-Tuple and LRS estimates in this subsection.
 
 Provided that Longest Common Prefix array $(LCP[1], \ldots, LCP[L])$ has been calculated from input $\mib{S}$, 
@@ -923,7 +929,8 @@ For case c) or ``climb down'' case, update $\tilde{q}_{\textrm{master}}$ to stor
 
 Finally the required array $Q[i]$ where $i \in [1, t]$ can be calculated by the following relation:
 \begin{align}
-Q[i] = \tilde{q}_{\textrm{master}}[i] + 1.
+Q[i] = \tilde{q}_{\textrm{master}}[i] + 1. 
+\label{eq:associate_q_eta}
 \end{align}
 
 Note here that Longest Common Prefix array is not suitable for calculating the number of occurrence of $W$-tuple when the number of occurrences is 1.
@@ -1107,6 +1114,66 @@ By paying attention to reliability and availability, the author select Suffix Ar
 %%%%%
 %%%%%
 %%%%%\end{shadebox}
+
+
+
+
+
+
+
+\clearpage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%
+%%%%%
+%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Illustration of the Highlighted Steps in Algorithm~\ref{alg:TupleCountMain}}
+
+Figure~\ref{fig:ttuple-overview} illustrates the LCP array as a skyline, and Figures~\ref{fig:ttuple-climb-up}--\ref{fig:ttuple-climb-down} depict the three cases identified in \ref{sec:introTTupleUsingLCP}. 
+Figure~\ref{fig:ttuple-trace} traces Algorithm~\ref{alg:TupleCountMain} step by step for $S=\texttt{mississippi}$, showing how the three cases combine over a complete scan of the LCP array. 
+
+\begin{figure}[htbp]\centering
+  \fitfig{fig_overview}
+  \caption{Counting $t$-tuples from the LCP array: the LCP array seen as a skyline
+           and the three cases of the scan.}
+  \label{fig:ttuple-overview}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+  \fitfig{fig_climb_up}
+  \caption{Climb up ($\ep<\ec$): the partial run length $\lambda$ of the current row is parked in
+           $\qw[\ep]$ and counting restarts on the upper row with $\lambda\leftarrow1$.}
+  \label{fig:ttuple-climb-up}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+  \fitfig{fig_traverse}
+  \caption{Traverse ($\ep=\ec$): the run of the same row grows by one, $\lambda\leftarrow\lambda+1$
+           (or $\lambda\leftarrow1$ while the height stays 0).}
+  \label{fig:ttuple-traverse}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+  \fitfig{fig_climb_down}
+  \caption{Climb down ($\ep>\ec$): runs of rows $\ec{+}1,\dots,\ep$ end; they are accumulated from
+           top to bottom, the maxima are stored in $\qm$, and counting continues on the lower row.}
+  \label{fig:ttuple-climb-down}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+  \fitfig{fig_trace}
+  \caption{Full trace of Algorithm~1 for $S=\texttt{mississippi}$.}
+  \label{fig:ttuple-trace}
+\end{figure}
+
+
+
+
+
+
+
+
+
 
 \clearpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

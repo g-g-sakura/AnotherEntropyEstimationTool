@@ -1,0 +1,53 @@
+% Figure: case (b) "traverse"  (eta_prev = eta_current)
+% Example S = mississippi, j = 3 (LCP[2] = 1 -> LCP[3] = 1)
+\begin{tikzpicture}[font=\small, text=ttlInk]
+  \node[anchor=west, font=\normalsize\bfseries] at (0,4.35)
+    {Example: $j=3$ \;($\LCP[2]=1 \rightarrow \LCP[3]=1$)};
+
+  \begin{scope}[shift={(1.7,0)}, x=0.9cm, y=0.75cm]
+    \ttlLCPGrid{1/0,2/1,3/1,4/4,5/0,6/0}{4}{3}
+    \ttlCell{2}{1}{ttlLamF}{\textcolor{ttlAcc}{1}}
+    \ttlCell{3}{1}{ttlLamF}{\textcolor{ttlAcc}{2}}
+    \ttlColMark{2}{4}{ttlMuted}{$j-1$}
+    \ttlColMark{3}{4}{ttlTrC}{$j$}
+    \draw[ttl-arr=ttlTrC] (1.6,1.1) to[bend left=40] (2.4,1.1);
+    \node[font=\footnotesize\bfseries, text=ttlTrC, fill=white, inner sep=1pt] at (2.0,1.75) {$\lambda: 1 \to 2$};
+    % notes
+    \draw[ttl-leader=ttlTrC] (2.94,0.5) -- (6.4,0.5);  \fill[ttlTrC] (2.94,0.5) circle (1.5pt);
+    \node[anchor=south west, align=left, inner sep=1pt] at (6.45,0.4)
+      {\textcolor{ttlTrC}{\textbf{row 1: the run grows by one}}\\$\qw$ and $\qm$ unchanged};
+  \end{scope}
+
+  \begin{scope}[shift={(12.6,4.1)}]
+    \ttlCodeBox{5.9}{7}{1}{5}{ttlTrBG}{ttlTrC}
+    \ttlCodeLine{0}{16}{1}{\ttlKw{else if} $\ep = \ec$ \ttlKw{then}}
+    \ttlCodeLine{1}{17}{2}{\ttlKw{if} $\ec = 0$ \ttlKw{then}}
+    \ttlCodeLine{2}{18}{3}{$\lambda \leftarrow 1$}
+    \ttlCodeLine{3}{19}{2}{\ttlKw{else}}
+    \ttlCodeLine{4}{20}{3}{$\lambda \leftarrow \lambda + 1$}
+    \ttlCodeLine{5}{21}{2}{\ttlKw{end if}}
+    \ttlCodeLine{6}{22}{1}{\ttlKw{else} \dots}
+  \end{scope}
+
+  \begin{scope}[shift={(0.2,-4.2)}, every node/.style={anchor=west, font=\footnotesize}]
+    \draw[ttl-lcpcell, fill=ttlLamF] (0,0) rectangle (0.5,0.35);
+      \node at (0.6,0.17) {cells counted by $\lambda$ on row 1 (number = value of $\lambda$)};
+    \draw[ttl-lcpfaded] (0,-0.55) rectangle (0.5,-0.2);
+      \node at (0.6,-0.38) {$j$ not processed yet};
+  \end{scope}
+
+  \ttlState{(8.9,-1.4)}{before (after processing $j=2$)}{{1}{0}}{0/0,0/0,0/0,0/0}{0/0,0/0,0/0,0/0}
+  \node[font=\Large, text=ttlTrC] at (14.25,-2.8) {$\Longrightarrow$};
+  \ttlState{(14.7,-1.4)}{after (after processing $j=3$)}{{2}{1}}{0/0,0/0,0/0,0/0}{0/0,0/0,0/0,0/0}
+
+  \node[ttl-notebox, anchor=north west, text width=19.2cm] at (0,-6.3) {%
+    \textbf{\textcolor{ttlTrC}{Key points}}
+    \begin{itemize}\setlength\itemsep{1pt}\setlength\parskip{0pt}
+      \item $\lambda$ always equals the number of cells (including $j$ itself) in the run currently going on in row $\ec$.
+            A traverse just extends it by one.
+      \item $\qw$ and $\qm$ do not change. If there are rows below $\ec$, they grow by the same amount, but that is reflected
+            all at once by the accumulation at the climb down.
+      \item If the LCP stays $0 \to 0$: adjacent suffixes already differ in the first symbol, i.e.\ they are different
+            1-tuples. No run grows, so $\lambda$ is reset to 1.
+    \end{itemize}};
+\end{tikzpicture}

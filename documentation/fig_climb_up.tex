@@ -1,0 +1,75 @@
+% Figure: case (a) "climb up"  (eta_prev < eta_current)
+% Example S = mississippi, j = 4 (LCP[3] = 1 -> LCP[4] = 4): a jump of three levels
+\begin{tikzpicture}[font=\small, text=ttlInk]
+  % ---------------- heading ----------------
+  \node[anchor=west, font=\normalsize\bfseries] at (0,4.35)
+    {Example: $j=4$ \;($\LCP[3]=1 \rightarrow \LCP[4]=4$), just before and after};
+
+  % ---------------- LCP skyline ----------------
+  \begin{scope}[shift={(1.7,0)}, x=0.9cm, y=0.75cm]
+    \ttlLCPGrid{1/0,2/1,3/1,4/4,5/0,6/0}{4}{4}
+    \ttlCell{2}{1}{ttlParkF}{\textcolor{ttlUpC}{1}}
+    \ttlCell{3}{1}{ttlParkF}{\textcolor{ttlUpC}{2}}
+    \ttlCell{4}{4}{ttlLamF}{\textcolor{ttlAcc}{1}}
+    \foreach \e in {1,2,3} {\ttlCell{4}{\e}{white}{\textcolor{ttlMuted}{?}}}
+    \ttlColMark{3}{4}{ttlMuted}{$j-1$}
+    \ttlColMark{4}{4}{ttlUpC}{$j$}
+    % notes
+    \draw[ttl-leader=ttlAcc] (3.94,3.5) -- (6.4,3.5);
+    \fill[ttlAcc] (3.94,3.5) circle (1.5pt);
+    \node[anchor=south west, align=left, inner sep=1pt] at (6.45,3.4)
+      {\textcolor{ttlAcc}{\textbf{row 4: a new run starts}}\\$\to$ restart: $\lambda \leftarrow 1$};
+    \draw[ttl-leader=ttlMuted] (3.94,1.5) -- (6.4,1.5);
+    \fill[ttlMuted] (3.94,1.5) circle (1.5pt);
+    \node[anchor=north west, align=left, inner sep=1pt, font=\footnotesize] at (6.45,2.3)
+      {\textcolor{ttlMuted}{\textbf{rows 1--3: not counted here}}\\ $\qw[2]=\qw[3]=0$ are left as is;\\ these cells are added later from\\ above, at the next climb down};
+    % park arrow
+    \draw[ttl-arr=ttlUpC] (2.5,-1.4) -- (2.5,-2.25);
+    \node[draw=ttlUpC, fill=ttlUpBG, rounded corners=3pt, anchor=north west, inner sep=5pt,
+          font=\small\bfseries, text=ttlUpC, align=left] at (0.6,-2.3)
+      {park the partial run of row 1,\\ $\lambda=2$, in $\qw[1]$};
+  \end{scope}
+
+  % ---------------- pseudocode ----------------
+  \begin{scope}[shift={(12.6,4.1)}]
+    \ttlCodeBox{5.9}{8}{3}{6}{ttlUpBG}{ttlUpC}
+    \ttlCodeLine{0}{9}{0}{\ttlKw{for} $j \leftarrow 2, L$ \ttlKw{do}}
+    \ttlCodeLine{1}{10}{1}{$\ec \leftarrow \LCP[j]$}
+    \ttlCodeLine{2}{11}{1}{\ttlKw{if} $\ep < \ec$ \ttlKw{then}}
+    \ttlCodeLine{3}{12}{2}{\ttlKw{if} $0 < \ep$ \ttlKw{then}}
+    \ttlCodeLine{4}{13}{3}{$\qw[\ep] \leftarrow \lambda$}
+    \ttlCodeLine{5}{14}{2}{\ttlKw{end if}}
+    \ttlCodeLine{6}{15}{2}{$\lambda \leftarrow 1$}
+    \ttlCodeLine{7}{16}{1}{\ttlKw{else if} $\ep = \ec$ \ttlKw{then} \dots}
+  \end{scope}
+
+  % ---------------- legend ----------------
+  \begin{scope}[shift={(0.2,-4.2)}, every node/.style={anchor=west, font=\footnotesize}]
+    \draw[ttl-lcpcell, fill=ttlParkF] (0,0) rectangle (0.5,0.35);
+      \node at (0.6,0.17) {cell counted by $\lambda$ on row 1 (number = value of $\lambda$)};
+    \draw[ttl-lcpcell, fill=ttlLamF] (0,-0.55) rectangle (0.5,-0.2);
+      \node at (0.6,-0.38) {cell where $\lambda$ starts counting again (row $\ec$)};
+    \draw[ttl-lcpcell] (0,-1.1) rectangle (0.5,-0.75);
+      \node at (0.6,-0.93) {cell not counted yet (filled in by the next climb down)};
+    \draw[ttl-lcpfaded] (0,-1.65) rectangle (0.5,-1.3);
+      \node at (0.6,-1.48) {$j$ not processed yet};
+  \end{scope}
+
+  % ---------------- state before / after ----------------
+  \ttlState{(8.9,-1.4)}{before (after processing $j=3$)}{{2}{0}}{0/0,0/0,0/0,0/0}{0/0,0/0,0/0,0/0}
+  \node[font=\Large, text=ttlUpC] at (14.25,-2.8) {$\Longrightarrow$};
+  \ttlState{(14.7,-1.4)}{after (after processing $j=4$)}{{1}{1}}{2/1,0/0,0/0,0/0}{0/0,0/0,0/0,0/0}
+
+  % ---------------- key points ----------------
+  \node[ttl-notebox, anchor=north west, text width=19.2cm] at (0,-6.3) {%
+    \textbf{\textcolor{ttlUpC}{Key points}}
+    \begin{itemize}\setlength\itemsep{1pt}\setlength\parskip{0pt}
+      \item $\qw[\eta]$ is a ``shelf'' that holds the partial run length counted while the height was exactly $\eta$
+            on the peak being climbed. The length of row $\eta$ is not final until the rows above it end, so it is parked.
+      \item If $\ep=0$ (climbing out of a valley, e.g.\ $j=2$: $0\to1$) nothing is parked: height 0 means
+            ``not even the first symbol matches''.
+      \item When climbing two or more levels at once (here $1\to4$), the intermediate entries
+            $\qw[\ep+1],\dots,\qw[\ec-1]$ (here $\qw[2],\qw[3]$) stay 0. Those rows start at the same $j$,
+            so the top-down accumulation at the climb down gives their correct lengths.
+    \end{itemize}};
+\end{tikzpicture}

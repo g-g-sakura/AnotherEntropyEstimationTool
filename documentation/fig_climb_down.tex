@@ -1,0 +1,113 @@
+% Figure: case (c) "climb down"  (eta_prev > eta_current)
+% Main example S = mississippi, j = 5 (LCP[4] = 4 -> LCP[5] = 0)
+% Sub-example      j = 10 (LCP[9] = 2 -> LCP[10] = 1)
+\begin{tikzpicture}[font=\small, text=ttlInk]
+  \node[anchor=west, font=\normalsize\bfseries] at (0,4.35)
+    {Example: $j=5$ \;($\LCP[4]=4 \rightarrow \LCP[5]=0$)};
+
+  \begin{scope}[shift={(1.7,0)}, x=0.9cm, y=0.75cm]
+    \ttlLCPGrid{1/0,2/1,3/1,4/4,5/0,6/0}{4}{5}
+    \ttlCell{2}{1}{ttlParkF}{\textcolor{ttlUpC}{1}}
+    \ttlCell{3}{1}{ttlParkF}{\textcolor{ttlUpC}{2}}
+    \ttlCell{4}{4}{ttlLamF}{\textcolor{ttlAcc}{1}}
+    \foreach \e in {1,2,3} {\ttlCell{4}{\e}{ttlAccuF}{}}
+    \foreach \e in {2,3,4} {\ttlRing{4}{4}{\e}{ttlAcc}}
+    \ttlRing{2}{4}{1}{ttlDnC}
+    \foreach \e in {4,3,2} \draw[ttl-arr=ttlDnC] (3.5,\e-0.75) -- (3.5,\e-1.2);
+    \ttlColMark{4}{4}{ttlMuted}{$j-1$}
+    \ttlColMark{5}{4}{ttlDnC}{$j$}
+    \draw[ttl-leader=ttlAcc] (5.0,2.5) -- (6.4,2.5);
+    \node[anchor=west, align=left, inner sep=1pt] at (6.45,2.5)
+      {\textcolor{ttlAcc}{\textbf{rows 2--4: runs of 1 are final}}\\($j=4$) $\to$ \texttt{is}, \texttt{iss}, \texttt{issi}\\ occur twice};
+    \draw[ttl-leader=ttlDnC] (5.0,0.5) -- (6.4,0.5);
+    \node[anchor=west, align=left, inner sep=1pt] at (6.45,0.4)
+      {\textcolor{ttlDnC}{\textbf{row 1: run of 3 is final}}\\ = parked 2 + 1 from above\\($j=2..4$) $\to$ \texttt{i} occurs 4 times};
+  \end{scope}
+
+  \begin{scope}[shift={(12.6,4.1)}]
+    \renewcommand{\ttlCodefont}{\footnotesize}
+    \ttlCodeBox{6.9}{6}{1}{4}{ttlDnBG}{ttlDnC}
+    \ttlCodeLine{0}{22}{1}{\ttlKw{else}}
+    \ttlCodeLine{1}{23}{2}{\textsc{AccumulateLambda}$(\qw,\ep,\ec,\lambda)$}
+    \ttlCodeLine{2}{24}{2}{\textsc{UpdateLambda}$(\lambda,\qw,\ec)$}
+    \ttlCodeLine{3}{25}{2}{\textsc{UpdateQTildeMaster}$(\qm,\qw,\ep,\ec)$}
+    \ttlCodeLine{4}{26}{2}{\textsc{ResetQTildeWork}$(\qw,\ep,\ec)$}
+    \ttlCodeLine{5}{27}{1}{\ttlKw{end if}}
+  \end{scope}
+
+  % why top-down accumulation
+  \node[ttl-card=ttlDnC, fill=white, anchor=north west, text width=6.3cm] at (12.6,0.55) {%
+    \textbf{\textcolor{ttlDnC}{Why accumulate from top to bottom?}}\\[2pt]
+    Within one peak, every cell of row $\eta{+}1$ has a cell of row $\eta$ directly below it. So\\[2pt]
+    \hspace*{0.5em}run of row $\eta$ = (part counted by $\lambda$ at height exactly $\eta$, parked in $\qw[\eta]$)\\
+    \hspace*{4.2em} + (run of row $\eta{+}1$).\\[2pt]
+    Hence repeat $\qw[\eta] \mathrel{+}= \qw[\eta+1]$ for $\eta$ going down from $\ep$.};
+
+  \begin{scope}[shift={(0.2,-4.0)}, every node/.style={anchor=west, font=\footnotesize}]
+    \draw[ttl-lcpcell, fill=ttlParkF] (0,0) rectangle (0.5,0.35);
+      \node at (0.6,0.17) {cells parked in $\qw[1]$ (value of $\lambda$ at the climb up)};
+    \draw[ttl-lcpcell, fill=ttlLamF] (0,-0.55) rectangle (0.5,-0.2);
+      \node at (0.6,-0.38) {cells counted by $\lambda$ on row $\ep$};
+    \draw[ttl-lcpcell, fill=ttlAccuF] (0,-1.1) rectangle (0.5,-0.75);
+      \node at (0.6,-0.93) {cells obtained by accumulation from the row above (\textsc{AccumulateLambda})};
+  \end{scope}
+
+  % ---------------- four sub-steps ----------------
+  \node[anchor=west, font=\normalsize\bfseries] at (0,-6.25)
+    {The four sub-steps at $j=5$ \;($\ep=4,\ \ec=0,\ \lambda=1$)};
+  \foreach \i/\name in {0/(a) AccumulateLambda,1/(b) UpdateLambda,
+                        2/(c) UpdateQTildeMaster,3/(d) ResetQTildeWork}{
+    \draw[ttlDnC, fill=ttlDnBG, rounded corners=5pt, line width=0.7pt] (\i*4.9,-6.7) rectangle (\i*4.9+4.6,-12.0);
+    \node[anchor=west, font=\small\bfseries, text=ttlDnC] at (\i*4.9+0.15,-7.05) {\name};
+  }
+  \foreach \i in {0,1,2} \node[text=ttlDnC, font=\Large] at (\i*4.9+4.75,-9.3) {$\rangle$};
+  % (a)
+  \node[anchor=north west, align=left, font=\scriptsize] at (0.1,-7.35)
+    {$\qw[\ep] \leftarrow \lambda$\\ \textbf{for} $\eta=\ep-1$\\ \quad\textbf{downto} $\max(\ec,1)$:\\ \quad $\qw[\eta] \leftarrow \qw[\eta]+\qw[\eta+1]$};
+  \ttlArrayBox{(1.15,-9.45)}{$\qw$}{2/0,0/0,0/0,0/0}
+  \node[text=ttlDnC] at (0.35,-10.1) {$\downarrow$};
+  \ttlArrayBox{(1.15,-10.75)}{}{3/1,1/1,1/1,1/1}
+  \node[anchor=west, align=left, font=\scriptsize, text=ttlDnC] at (0.1,-11.55) {order: $[4]\leftarrow\lambda=1$, $[3]\leftarrow0+1$,\\ $[2]\leftarrow0+1$, $[1]\leftarrow 2+1=3$};
+  % (b)
+  \node[anchor=north west, align=left, font=\scriptsize] at (5.0,-7.35)
+    {\textbf{if} $\ec=0$: $\lambda \leftarrow 1$\\ \textbf{else}: $\lambda \leftarrow \qw[\ec]+1$\\ (continue the lower row's run)};
+  \ttlScalarBox{(6.2,-9.6)}{$\lambda$}{1}{0}
+  \node[text=ttlDnC] at (7.55,-9.6) {$\longrightarrow$};
+  \ttlScalarBox{(7.9,-9.6)}{}{1}{1}
+  \node[anchor=west, align=left, font=\scriptsize, text=ttlMuted] at (5.0,-11.55) {$\ec=0$:\\ row 0 is never counted,\\ so restart at 1};
+  % (c)
+  \node[anchor=north west, align=left, font=\scriptsize] at (9.9,-7.35)
+    {\textbf{for} $\eta=\ep$ \textbf{downto} $\ec+1$:\\ (only the closed rows)\\ \quad $\qm[\eta] \leftarrow$\\ \qquad $\max(\qm[\eta],\qw[\eta])$};
+  \ttlArrayBox{(11.05,-9.45)}{$\qm$}{0/0,0/0,0/0,0/0}
+  \node[text=ttlDnC] at (10.25,-10.05) {$\downarrow$};
+  \ttlArrayBox{(11.05,-10.75)}{}{3/1,1/1,1/1,1/1}
+  % (d)
+  \node[anchor=north west, align=left, font=\scriptsize] at (14.8,-7.35)
+    {\textbf{for} $\eta=\ep$\\ \quad\textbf{downto} $\max(\ec,1)$:\\ \quad $\qw[\eta] \leftarrow 0$\\ (empty the shelf for the next peak)};
+  \ttlArrayBox{(15.95,-9.45)}{$\qw$}{3/0,1/0,1/0,1/0}
+  \node[text=ttlDnC] at (15.15,-10.05) {$\downarrow$};
+  \ttlArrayBox{(15.95,-10.75)}{}{0/1,0/1,0/1,0/1}
+
+  % ---------------- sub-example: eta_current > 0 ----------------
+  \node[ttl-notebox, anchor=north west, text width=18.9cm, minimum height=4.75cm] at (0,-12.35) {};
+  \node[anchor=west, font=\small\bfseries, text=ttlDnC] at (0.2,-12.75)
+    {When $\ec>0$ (stop half-way; the run of the lower row continues): example $j=10$ \;($\LCP[9]=2\rightarrow\LCP[10]=1$)};
+  \begin{scope}[shift={(-3.3,-15.9)}, x=0.7cm, y=0.5cm]
+    \renewcommand{\ttlLCPfirst}{8}
+    \ttlLCPGrid{8/0,9/2,10/1,11/3}{3}{10}
+    \ttlCell{9}{2}{ttlLamF}{\textcolor{ttlAcc}{1}}
+    \ttlCell{9}{1}{ttlAccuF}{}
+    \ttlCell{10}{1}{white}{\textcolor{ttlDnC}{2}}
+  \end{scope}
+  \node[anchor=north west, align=left, font=\footnotesize, text width=13.4cm] at (5.2,-13.05) {%
+    \begin{itemize}\setlength\itemsep{0pt}\setlength\parskip{0pt}
+      \item \textsc{AccumulateLambda}: $\qw=[0,0,0,0] \to [0{+}1,\,1,\,0,\,0]=[1,1,0,0]$
+            \;(the jump $0\to2$ at $j=9$ left $\qw[1]=0$)
+      \item \textsc{UpdateLambda}: $\lambda \leftarrow \qw[1]+1 = 2$ \;(run of row 1 over $j=9$ plus $j=10$ itself)
+      \item \textsc{UpdateQTildeMaster}: only row 2 is closed; $\qm[2]=\max(1,1)=1$ stays. Row 1 is not closed yet.
+      \item \textsc{ResetQTildeWork}: shelves of rows 2 and 1 are cleared; the partial run of row 1 lives on in $\lambda=2$.
+      \item $j=11$ climbs up ($1\to3$) and parks $\qw[1]=2$; at the end (Algorithm 1, lines 30--31)
+            \textsc{AccumulateLambda}$(\qw,\ep,0,\lambda)$ gives $[3,1,1,0]$ $\to$ run of 3 in row 1
+            (\texttt{s} occurs 4 times).
+    \end{itemize}};
+\end{tikzpicture}

@@ -1,0 +1,134 @@
+% ---------------------------------------------------------------
+%  ttuple-lcp-styles.tex
+%  Shared colours, macros and TikZ styles for the
+%  "t-tuple from LCP" figures (climb up / traverse / climb down).
+%  Load after \usepackage{tikz} (and amsmath):  \input{ttuple-lcp-styles}
+%  To avoid clashes with the host document, every macro, colour and TikZ style
+%  defined here carries the prefix  ttl  (\ttlState, ttlUpC, ttl-box, ...).
+%  Only the symbols \qw \qm \ep \ec \LCP are unprefixed; they use \providecommand,
+%  so an existing definition in the host document takes precedence.
+% ---------------------------------------------------------------
+\usetikzlibrary{arrows.meta,calc,patterns,positioning,backgrounds}
+
+% ---- colours (same hues as the pseudocode highlights) ----------
+\definecolor{ttlUpC}{HTML}{2F86C0}   \definecolor{ttlUpBG}{HTML}{DCEFFA}   % climb up
+\definecolor{ttlTrC}{HTML}{3F8F34}   \definecolor{ttlTrBG}{HTML}{E6F4E1}   % traverse
+\definecolor{ttlDnC}{HTML}{7E57A6}   \definecolor{ttlDnBG}{HTML}{EEE6F4}   % climb down
+\definecolor{ttlInk}{HTML}{1F2933}   \definecolor{ttlMuted}{HTML}{66788A}
+\definecolor{ttlAcc}{HTML}{D9822B}   \definecolor{ttlAccBG}{HTML}{FFF4E5}  % "changed" marker
+\definecolor{ttlCellE}{HTML}{8796A5} \definecolor{ttlFadeF}{HTML}{F4F6F8} \definecolor{ttlFadeE}{HTML}{D5DCE3}
+\definecolor{ttlParkF}{HTML}{BFE0F5} % cell counted by lambda, later parked in q_work
+\definecolor{ttlLamF}{HTML}{FCE3C4}  % cell counted by lambda on the current row
+\definecolor{ttlAccuF}{HTML}{E5DAF0} % cell obtained by AccumulateLambda
+\definecolor{ttlNoteBG}{HTML}{F7FAFC}\definecolor{ttlNoteE}{HTML}{DDE3E9}
+
+% ---- symbols (variable names of the pseudocode) -----------------
+\providecommand{\qw}{\tilde{q}_{\mathrm{work}}}
+\providecommand{\qm}{\tilde{q}_{\mathrm{master}}}
+\providecommand{\ep}{\eta_{\mathrm{prev}}}
+\providecommand{\ec}{\eta_{\mathrm{current}}}
+\providecommand{\LCP}{\mathit{LCP}}
+
+% ---- styles ----------------------------------------------------
+\tikzset{
+  ttl-lcpcell/.style   ={draw=ttlCellE, fill=white, rounded corners=1.5pt, line width=0.5pt},
+  ttl-lcpempty/.style  ={draw=black!8, dashed, rounded corners=1.5pt, line width=0.4pt},
+  ttl-lcpfaded/.style  ={draw=ttlFadeE, fill=ttlFadeF, rounded corners=1.5pt, line width=0.5pt},
+  ttl-closedcell/.style={draw=ttlCellE, pattern=north east lines, pattern color=black!25, rounded corners=1.5pt},
+  ttl-lab/.style       ={font=\footnotesize, text=ttlMuted},
+  ttl-val/.style       ={font=\footnotesize\bfseries, text=ttlInk},
+  ttl-colmark/.style   ={draw=#1, dashed, line width=0.8pt, rounded corners=2pt},
+  ttl-runring/.style   ={draw=#1, line width=1.1pt, rounded corners=3pt},
+  ttl-box/.style       ={draw=ttlCellE, fill=white, rounded corners=2pt, minimum width=7mm,
+                     minimum height=5.6mm, inner sep=0pt, font=\small\bfseries, line width=0.5pt},
+  ttl-chg/.style       ={ttl-box, draw=ttlAcc, fill=ttlAccBG, line width=0.9pt},
+  ttl-idx/.style       ={font=\tiny, text=ttlMuted},
+  ttl-notebox/.style   ={draw=ttlNoteE, fill=ttlNoteBG, rounded corners=4pt, inner sep=6pt, align=left,
+                     font=\small, text=ttlInk},
+  ttl-card/.style      ={draw=#1, rounded corners=5pt, line width=0.7pt, inner sep=6pt, align=left,
+                     font=\small, text=ttlInk},
+  ttl-arr/.style       ={-{Stealth[length=2.2mm]}, line width=0.9pt, #1},
+  ttl-leader/.style    ={densely dotted, line width=0.6pt, #1},
+}
+
+% ---- LCP skyline ------------------------------------------------
+% Coordinates: use inside a scope with x = cell width, y = cell height.
+% Cell (j, eta) occupies [j-1, j] x [eta-1, eta].
+%
+% \ttlLCPGrid{<j/h list>}{<max eta>}{<fade columns with j greater than this>}
+\newcommand{\ttlLCPGrid}[3]{%
+  \foreach \j/\h in {#1}{%
+    \foreach \e in {1,...,#2}{%
+      \ifnum\e>\h
+        \draw[ttl-lcpempty] (\j-0.94,\e-0.92) rectangle (\j-0.06,\e-0.08);
+      \else\ifnum\j>#3
+        \draw[ttl-lcpfaded] (\j-0.94,\e-0.92) rectangle (\j-0.06,\e-0.08);
+      \else
+        \draw[ttl-lcpcell]  (\j-0.94,\e-0.92) rectangle (\j-0.06,\e-0.08);
+      \fi\fi}%
+    \ifnum\j>#3
+      \node[ttl-lab, text=black!30]                  at (\j-0.5,-0.42) {\j};
+      \node[ttl-val, text=black!30]                  at (\j-0.5,-1.02) {\h};
+    \else
+      \node[ttl-lab]                                 at (\j-0.5,-0.42) {\j};
+      \node[ttl-val]                                 at (\j-0.5,-1.02) {\h};
+    \fi
+    \xdef\ttlLCPlast{\j}%
+  }%
+  \draw[ttlMuted, line width=0.6pt] (\ttlLCPfirst-1.1,0) -- (\ttlLCPlast+0.1,0);
+  \foreach \e in {1,...,#2} \node[ttl-lab, anchor=east] at (\ttlLCPfirst-1.1,\e-0.5) {$\eta=\e$};
+  \node[ttl-lab, anchor=east] at (\ttlLCPfirst-1.1,-0.42) {$j$};
+  \node[ttl-lab, anchor=east] at (\ttlLCPfirst-1.1,-1.02) {$\LCP[j]$};
+}
+\newcommand{\ttlLCPfirst}{1}
+% \ttlCell[<extra style>]{j}{eta}{fill}{label}
+\newcommand{\ttlCell}[5][]{%
+  \draw[ttl-lcpcell, fill=#4, #1] (#2-0.94,#3-0.92) rectangle (#2-0.06,#3-0.08);
+  \node[font=\footnotesize\bfseries] at (#2-0.5,#3-0.5) {#5};}
+% \ttlClosed{j}{eta}
+\newcommand{\ttlClosed}[2]{\draw[ttl-closedcell] (#1-0.94,#2-0.92) rectangle (#1-0.06,#2-0.08);}
+% \ttlColMark{j}{eta max}{colour}{label}
+\newcommand{\ttlColMark}[4]{%
+  \draw[ttl-colmark=#3] (#1-0.98,-1.35) rectangle (#1-0.02,#2+0.05);
+  \node[font=\footnotesize\bfseries, text=#3, anchor=south] at (#1-0.5,#2+0.05) {#4};}
+% \ttlRing{j1}{j2}{eta}{colour}
+\newcommand{\ttlRing}[4]{\draw[ttl-runring=#4] (#1-0.98,#3-0.97) rectangle (#2-0.02,#3-0.03);}
+
+% ---- array / scalar boxes ---------------------------------------
+% \ttlArrayBox{(x,y)}{name}{v1/c1, v2/c2, v3/c3}   c = 1 marks a changed entry
+\newcommand{\ttlArrayBox}[3]{%
+  \begin{scope}[shift={#1}]
+    \node[anchor=east, font=\small] at (-0.1,0) {#2};
+    \foreach \v/\c [count=\i] in {#3}{%
+      \ifnum\c=1 \node[ttl-chg] at (\i*0.82-0.4,0) {\v};
+      \else      \node[ttl-box] at (\i*0.82-0.4,0) {\v};\fi
+      \node[ttl-idx] at (\i*0.82-0.4,0.45) {[\i]};}
+  \end{scope}}
+% \ttlScalarBox{(x,y)}{name}{value}{changed 0/1}
+\newcommand{\ttlScalarBox}[4]{%
+  \begin{scope}[shift={#1}]
+    \node[anchor=east, font=\small] at (-0.1,0) {#2};
+    \ifnum#4=1 \node[ttl-chg] at (0.42,0) {#3};\else\node[ttl-box] at (0.42,0) {#3};\fi
+  \end{scope}}
+% \ttlState{(x,y)}{title}{lambda/c}{qwork list}{qmaster list}
+\newcommand{\ttlState}[5]{%
+  \begin{scope}[shift={#1}]
+    \node[anchor=west, font=\footnotesize\bfseries, text=ttlMuted] at (0,0) {#2};
+    \ttlScalarBox{(1.6,-0.75)}{$\lambda$}#3
+    \ttlArrayBox{(1.6,-1.85)}{$\qw$}{#4}
+    \ttlArrayBox{(1.6,-2.95)}{$\qm$}{#5}
+  \end{scope}}
+
+% ---- pseudocode listing -----------------------------------------
+% Use inside a scope shifted to the top-left of the listing.
+% \ttlCodeLine{row index (0-based)}{line number}{indent level}{text}
+\newcommand{\ttlCodeLine}[4]{%
+  \node[anchor=east, font=\scriptsize\ttfamily, text=ttlMuted] at (0.6,-#1*0.5-0.25) {#2:};
+  \node[anchor=west, font=\ttlCodefont, inner sep=1pt] at (0.75+#3*0.4,-#1*0.5-0.25) {#4};}
+\newcommand{\ttlCodefont}{\small}
+% \ttlCodeBox{width}{#rows}{first hl row}{last hl row}{bg colour}{accent colour}
+\newcommand{\ttlCodeBox}[6]{%
+  \draw[ttlNoteE, fill=ttlNoteBG, rounded corners=4pt] (0,0.1) rectangle (#1,-#2*0.5-0.1);
+  \fill[#5] (0.03,-#3*0.5) rectangle (#1-0.03,-#4*0.5-0.5);
+  \fill[#6] (0.03,-#3*0.5) rectangle (0.11,-#4*0.5-0.5);}
+\newcommand{\ttlKw}[1]{\textbf{#1}}
