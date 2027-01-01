@@ -144,8 +144,6 @@ ns_consts::EnmReturnStatus getMemoryStatus(std::wstring& o_refMemoryStatus)
 /// </summary>
 /// <remarks>
 /// </remarks>
-/// <param name="">
-/// </param>
 /// <returns>
 /// </returns>
 /// <precondition>

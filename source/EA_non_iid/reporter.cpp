@@ -1999,7 +1999,7 @@ ns_consts::EnmReturnStatus reportLaTeXNonBinary(IDInfoForReport& i_refInfoReport
         {
             min_entropy_global = static_cast<double>(io_refDataOriginal.bits_per_sample) * min_entropy_bitstring;
         }
-        ssLaTeXSummary << L"The intial entropy source estimate [bit / " << io_refDataOriginal.bits_per_sample << L" - bit]	& \\multicolumn{4}{|c|}{" << min_entropy_global << L"}	\\\\" << L"\n";
+        ssLaTeXSummary << L"The initial entropy source estimate [bit / " << io_refDataOriginal.bits_per_sample << L" - bit]	& \\multicolumn{4}{|c|}{" << min_entropy_global << L"}	\\\\" << L"\n";
     }
     // -------------------------------------------------------------------------- //
     // 
@@ -2333,7 +2333,7 @@ ns_consts::EnmReturnStatus reportLaTeXBinary(IDInfoForReport& i_refInfoReport,
     // -------------------------------------------------------------------------- //
     // 
     // -------------------------------------------------------------------------- //
-    ssLaTeXSummary << L"The intial entropy source estimate [bit / " << io_refDataBinary.bits_per_sample << L" -bit]	& \\multicolumn{2}{|c|}{" << min_entropy_bitstring << L"}	\\\\" << L"\n";
+    ssLaTeXSummary << L"The initial entropy source estimate [bit / " << io_refDataBinary.bits_per_sample << L" -bit]	& \\multicolumn{2}{|c|}{" << min_entropy_bitstring << L"}	\\\\" << L"\n";
     // -------------------------------------------------------------------------- //
     // 
     // -------------------------------------------------------------------------- //
